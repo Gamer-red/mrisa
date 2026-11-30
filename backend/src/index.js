@@ -22,9 +22,6 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// ========== RUTAS ==========
-console.log('🔄 Cargando rutas...');
-
 // Rutas de autenticación
 //const authRoutes = require('./routes/auth');
 //app.use('/api/auth', authRoutes);
@@ -74,7 +71,6 @@ const startServer = async () => {
     app.listen(PORT, () => {
         console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
         console.log(`📡 Base de datos: ${connected ? '✅ Conectada' : '❌ No conectada'}`);
-        console.log('\n📋 Endpoints disponibles:');
     });
 };
 

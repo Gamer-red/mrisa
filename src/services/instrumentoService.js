@@ -21,3 +21,23 @@ export const crearInstrumento = async (formData) => {
         throw error;
     }
 }
+
+export const mostrarInstrumentos = async () =>{
+    try{
+    const response = await fetch(`${API_URL}/MostrarInstrumentos`, {
+                method: 'GET',
+                headers: {
+                    //'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || 'Error al obtener los instrumentos');
+            }
+            return data;
+    }catch(error){
+         console.error('Error en obtener los instrumentos:', error);
+            throw error;
+    }
+}

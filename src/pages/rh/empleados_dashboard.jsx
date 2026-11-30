@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import EmpleadoForm from '../rh/components/empleadosform';
 import EmpleadosLista from '../rh/components/empleadoslista';
+import EmpleadosFiltros from '../rh/components/empleadosfiltros';
 import { obtenerEmpleados } from '../../services/empleadosService';
 
 function EmpleadosDashboard() {
@@ -8,6 +9,7 @@ function EmpleadosDashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
+    const [busqueda, setbusqueda] = useState('');
 
     const cargarEmpleados = async () => {
         try {
@@ -51,7 +53,12 @@ function EmpleadosDashboard() {
                 >
                     Agregar Empleado
                 </button>
+                
             </div>
+            <EmpleadosFiltros 
+            value={busqueda}
+            onChange={setbusqueda}
+            placeholder='Buscar empleado por nombre...'/>
 
             {/* Tabla de empleados */}
             <EmpleadosLista
@@ -67,6 +74,7 @@ function EmpleadosDashboard() {
                     onSubmit={handleSubmitForm}
                 />
             )}
+            
         </div>
     );
 }

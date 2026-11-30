@@ -40,6 +40,29 @@ const crearInstrumento = async (req, res) =>{
     }
 }
 
+const mostrarInstrumentos = async (req, res) =>{
+    try{
+        const query = `SELECT * FROM instrumento ORDER BY id_instrumento DESC`;
+        const result = await pool.query(query);
+        const instrumento = result.rows;
+
+        res.status(200).json({
+            success: true,
+            count: instrumento.length,
+            data:instrumento
+        })
+    }catch (error){
+        console.error('Error al obteer los instrumentos',error);
+
+        res.status(500).json({
+            success: false,
+            message:'Error al obtener los instrumentos',
+            error: error.message
+        })
+    }
+}
+
 module.exports = {
-    crearInstrumento
+    crearInstrumento,
+    mostrarInstrumentos
 }
