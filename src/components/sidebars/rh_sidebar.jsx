@@ -54,7 +54,14 @@ function Rh_sidebar(){
                 <span className={`flex items-center ${isOpen ? 'gap-3' : 'gap-0'}`}>
                       <span>📋</span>
                       <span className={`${!isOpen && 'hidden'} transition-all`}>Empleados</span>
-                    </span>
+                </span>
+                </Link>
+
+                <Link  to="/rh/vacaciones"className={`px-3 py-2.5 hover:bg-slate-700/50 rounded-lg cursor-pointer text-gray-300 hover:text-white transition-all flex items-center ${!isOpen ? 'justify-center' : ''} ${location.pathname === '/rh/vacaciones' ? 'bg-slate-700/50 text-white' : ''}`}>
+                <span className={`flex items-center ${isOpen ? 'gap-3' : 'gap-0'}`}>
+                      <span>📋</span>
+                      <span className={`${!isOpen && 'hidden'} transition-all`}>Vacaciones</span>
+                </span>
                 </Link>
                 </li>
               </ul>
