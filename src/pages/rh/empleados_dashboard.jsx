@@ -27,6 +27,13 @@ function EmpleadosDashboard() {
         }
     };
 
+    const empleadosFiltrados = empleados.filter((emp) => {
+        const texto = busqueda.toLowerCase().trim();
+        if(!texto) return true;
+
+        return emp.nombre?.toLowerCase().includes(texto);
+    });
+
     useEffect(() => {
         cargarEmpleados();
     }, []);
@@ -62,7 +69,7 @@ function EmpleadosDashboard() {
 
             {/* Tabla de empleados */}
             <EmpleadosLista
-                empleados={empleados}
+                empleados={empleadosFiltrados}
                 loading={loading}
                 error={error}
             />

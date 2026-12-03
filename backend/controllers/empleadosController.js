@@ -6,12 +6,10 @@ const path = require('path');
 const moverArchivos = (empleadoId, files) => {
     const tempPath = path.join(__dirname, '../../uploads/empleados/temp');
     const finalPath = path.join(__dirname, `../../uploads/empleados/${empleadoId}`);
-    
     // Crear la carpeta del empleado si no existe
     if (!fs.existsSync(finalPath)) {
         fs.mkdirSync(finalPath, { recursive: true });
     }
-    
     const rutasArchivos = {};
     const campos = {
         curp_archivo: 'curp',
@@ -21,7 +19,6 @@ const moverArchivos = (empleadoId, files) => {
         comprobante_domicilio: 'comprobante_domicilio',
         nss_archivo: 'nss'
     };
-    
     // Procesar cada campo que tenga archivo
     for (const [campo, nombreArchivo] of Object.entries(campos)) {
         if (files[campo] && files[campo][0]) {
@@ -38,12 +35,10 @@ const moverArchivos = (empleadoId, files) => {
             rutasArchivos[campo] = `uploads/empleados/${empleadoId}/${nombreFinal}`;
         }
     }
-    
     // Limpiar carpeta temporal si quedó vacía
     if (fs.existsSync(tempPath) && fs.readdirSync(tempPath).length === 0) {
         fs.rmdirSync(tempPath);
     }
-    
     return rutasArchivos;
 };
 
@@ -72,9 +67,10 @@ const crearEmpleado = async (req, res) => {
             puesto,
             departamento,
             turno,
-            activo
+            activo,
+            fecha_ingreso,
+            sueldo
         } = req.body;
-
         // Iniciar transacción
         await pool.query('BEGIN');
 
@@ -101,11 +97,12 @@ const crearEmpleado = async (req, res) => {
                 puesto,
                 departamento,
                 turno,
-                activo
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+                activo,
+                fecha_ingreso,
+                sueldo
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
             RETURNING id_empleado
         `;
-
         const values = [
             nombre || null,
             apellido_paterno || null,
@@ -127,12 +124,12 @@ const crearEmpleado = async (req, res) => {
             puesto || null,
             departamento || null,
             turno || null,
-            activo || null
+            activo || null,
+            fecha_ingreso || null,
+            sueldo || null
         ];
-
         const result = await pool.query(query, values);
         const empleadoId = result.rows[0].id_empleado;
-
         // Mover archivos a la carpeta definitiva si hay archivos
         let rutasArchivos = {};
         if (Object.keys(files).length > 0) {
@@ -423,7 +420,6 @@ const bajaEmpleadoPorId = async (req, res)=> {
 
     }
 }
-
 module.exports = {
     crearEmpleado,
     obtenerEmpleados,

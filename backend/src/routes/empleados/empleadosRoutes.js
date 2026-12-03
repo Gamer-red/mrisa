@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { verificarToken, verificarRol } = require('../../../middleware/authMiddleware');
 const { uploadFields, handleUploadError } = require('../../../middleware/uploadMiddleware');
-const { crearEmpleado, obtenerEmpleados, obetenerEmpleadoPorId, empleadoActualizadoPorId, bajaEmpleadoPorId} = require('../../../controllers/empleadosController');
+const { crearEmpleado, obtenerEmpleados, obetenerEmpleadoPorId, bajaEmpleadoPorId} = require('../../../controllers/empleadosController');
 
 // ========== RUTAS PROTEGIDAS (SOLO RH) ==========
 

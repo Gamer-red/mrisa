@@ -38,7 +38,21 @@ function EmpleadoForm({ onClose, onSubmit }) {
     puesto: '',
     departamento: '',
     turno: '',
+    fecha_ingreso:'',
+    sueldo:''
   });
+  const fecha_hoy = new Date();
+
+  const diferencia = formData.fecha_ingreso? Math.round(( fecha_hoy - new Date(formData.fecha_ingreso)) / (1000* 60 * 60 * 24)): 0;
+  const salario_diario = ((formData.sueldo * 4) / 30);
+  const Aguinaldo = ((salario_diario * 15) * diferencia / 365);
+
+  console.log('dato de la fecha de hoy:',fecha_hoy);
+  console.log('dato de la fecha que insertamos:',formData.fecha_ingreso)
+  console.log('dato de la diferencia',diferencia);
+  console.log('dato del salario minimo',salario_diario);
+  console.log('dato del aguinaldo ',Aguinaldo);
+
 
   // Opciones para listboxes
   const opcionesEstado = ['Seleccionar...', 'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas'];
@@ -234,7 +248,6 @@ function EmpleadoForm({ onClose, onSubmit }) {
                   onChange={handleChange}
                   placeholder="CURP"
                   className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors uppercase"
-                  
                 />
               </div>
               <div>
@@ -401,7 +414,6 @@ function EmpleadoForm({ onClose, onSubmit }) {
                   onChange={handleFileChange}
                   accept=".pdf,.jpg,.jpeg,.png"
                   className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-500 file:text-white hover:file:bg-blue-600"
-                  
                 />
               </div>
               <div>
@@ -414,7 +426,6 @@ function EmpleadoForm({ onClose, onSubmit }) {
                   onChange={handleFileChange}
                   accept=".pdf,.jpg,.jpeg,.png"
                   className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-500 file:text-white hover:file:bg-blue-600"
-                  
                 />
               </div>
               <div>
@@ -460,7 +471,6 @@ function EmpleadoForm({ onClose, onSubmit }) {
                   onChange={handleChange}
                   placeholder="Teléfono de Emergencia"
                   className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
-                  
                 />
               </div>
               <div>
@@ -474,12 +484,10 @@ function EmpleadoForm({ onClose, onSubmit }) {
                   onChange={handleChange}
                   placeholder="Nombre del contacto"
                   className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
-                  
                 />
               </div>
             </div>
           </div>
-
           {/* Sección: Datos Laborales */}
           <div className="mb-8">
             <h3 className="text-lg font-semibold text-blue-400 mb-4 border-b border-slate-700 pb-2">Datos Laborales</h3>
@@ -509,7 +517,6 @@ function EmpleadoForm({ onClose, onSubmit }) {
                   onChange={handleChange}
                   placeholder="Ej: Producción"
                   className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
-                  
                 />
               </div>
               <div>
@@ -521,17 +528,53 @@ function EmpleadoForm({ onClose, onSubmit }) {
                   value={formData.turno}
                   onChange={handleChange}
                   className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
-                  
                 >
                   {opcionesTurno.map((opcion, index) => (
                     <option key={index} value={opcion}>{opcion}</option>
                   ))}
                 </select>
               </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Fecha de ingreso <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="date"
+                  name="fecha_ingreso"
+                  value={formData.fecha_ingreso}
+                  onChange={handleChange}
+                  className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Sueldo <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="sueldo"
+                  value={formData.sueldo}
+                  onChange={handleChange}
+                  className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Aguinaldo <span className="text-red-400">*</span> <span className="text-gray-300">este campo se calucla en eutomatico</span>
+                </label>
+                <input
+                  type="number"
+                  name="Aguinaldo"
+                  value={Aguinaldo.toFixed(2)}
+                  placeholder=""
+                  className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
+                  readOnly
+                />
+              </div>
+              <div>
+              </div>
             </div>
           </div>
-
-          {/* Botones */}
           <div className="flex justify-end gap-3 pt-6 border-t border-slate-700">
             <button
               type="button"
@@ -552,5 +595,4 @@ function EmpleadoForm({ onClose, onSubmit }) {
     </div>
   );
 }
-
 export default EmpleadoForm;
