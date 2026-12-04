@@ -39,6 +39,3 @@ router.get('/operador/historial/:idEjecucion', obtenerHistorialEjecucion);
 
 
 module.exports = router;
-
-
-

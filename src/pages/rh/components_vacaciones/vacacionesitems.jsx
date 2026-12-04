@@ -3,9 +3,9 @@ import React from 'react';
 function VacacionesItems({vacacion}){
     return(
     <tr className="hover:bg-slate-700/30 transition-colors">
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-white">{vacacion.nombre_completo}</td>
+                    <td className="px-3 py-2 whitespace-nowrap text-sm text-white">{vacacion.nombre}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-white">{vacacion.puesto}</td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-white">{vacacion.fecha_ingreso}</td>
+                    <td className="px-3 py-2 whitespace-nowrap text-sm text-white">{new Date(vacacion.fecha_ingreso).toLocaleDateString('es-MX')}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-white">{vacacion.dias_correspondientes}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-white">{vacacion.dias_tomados}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-white">{vacacion.dias_disponibles}</td>

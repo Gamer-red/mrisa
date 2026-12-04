@@ -39,6 +39,5 @@ export const obtenerMateriales = async () => {
 
         console.error('Error en obtener los materiales:', error);
         throw error;
-
     }
 }

@@ -1,8 +1,34 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import VacacionesLista from './components_vacaciones/vacacioneslista';
-
+import { mostrarVacaciones } from '../../services/vacacionesService';
 function RHVacaciones(){
-        return (
+    const [vacaciones, setVacaciones] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const cargarVacaciones = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+
+            const data = await mostrarVacaciones();
+
+            console.log('Respuesta', data);
+
+            if (data.success) {
+                setVacaciones(data.data);
+            }
+
+        } catch (err) {
+            setError(err.message || 'Error al cargar vacaciones');
+
+        } finally {
+            setLoading(false);
+        }
+    };
+     useEffect(() => {
+        cargarVacaciones();
+    }, []);
+    return (
         <div className="p-6 space-y-6">
             <div className="flex items-center justify-between">
                 <div>
@@ -19,7 +45,9 @@ function RHVacaciones(){
             </div>
             {/* Tabla de empleados */}
             <VacacionesLista
-                
+                vacaciones={vacaciones}
+                loading={loading}
+                error={error}
             />            
         </div>
     );

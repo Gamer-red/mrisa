@@ -17,11 +17,38 @@ function VacacionesLista({vacaciones, loading, error}){
                   <th className="px-3 py-2 text-center text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">Acciones</th>
                 </tr>
               </thead>
+              <tbody className="divide-y divide-slate-700/30">
+                        {loading ? (
+                            <tr>
+                                <td colSpan="7" className="px-6 py-4 text-center text-gray-400">
+                                    Cargando mantenimientos...
+                                </td>
+                            </tr>
+                        ) : error ? (
+                            <tr>
+                                <td colSpan="7" className="px-6 py-4 text-center text-red-400">
+                                    {error}
+                                </td>
+                            </tr>
+                        ) : vacaciones.length === 0 ? (
+                            <tr>
+                                <td colSpan="7" className="px-6 py-4 text-center text-gray-400">
+                                    No hay nada registrado aqui registrados
+                                </td>
+                            </tr>
+                        ) : (
+                            vacaciones.map((v) => (
+                                <VacacionesItems 
+                                    key={v.id_empleado} 
+                                    vacacion={v} 
+                                />
+                            ))
+                        )}
+                    </tbody>
             </table>
           </div>
         </div>
       </div>
     );
 }
-
 export default VacacionesLista;

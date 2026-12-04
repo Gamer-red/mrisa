@@ -9,6 +9,7 @@ const materialRoutes = require ('../src/routes/material/material')
 const calidadRoutes = require('./routes/calidad/calidadRoutes');
 const produccionRoutes = require ('../src/routes/produccion/produccion')
 const instrumentoRoutes = require('../src/routes/instrumento/instrumento')
+const vacacionesRoutes = require('../src/routes/vacaciones/vacaciones')
 
 
 const app = express();
@@ -40,6 +41,8 @@ app.use('/api/mantenimiento',mantenimientoRoutes)
 app.use('/api/produccion',produccionRoutes)
 
 app.use('/api/instrumento',instrumentoRoutes)
+
+app.use('/api/vacaciones', vacacionesRoutes)
 
 // ========== ENDPOINT DE SALUD ==========
 app.get('/api/health', async (req, res) => {
