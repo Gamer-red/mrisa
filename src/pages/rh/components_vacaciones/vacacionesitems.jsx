@@ -1,6 +1,6 @@
 import React from 'react';
 
-function VacacionesItems({vacacion}){
+function VacacionesItems({vacacion, onVerClick}){
     return(
     <tr className="hover:bg-slate-700/30 transition-colors">
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-white">{vacacion.nombre}</td>
@@ -13,7 +13,7 @@ function VacacionesItems({vacacion}){
                       <div className="flex items-center justify-center gap-2">
                         {/* Botón Ver */}
                         <button
-                          onClick={() => handleVer()}
+                          onClick={onVerClick}
                           className="p-1.5 rounded-lg bg-blue-500/20 hover:bg-blue-500/40 text-blue-400 transition-colors"
                           title="Ver detalles"
                         >

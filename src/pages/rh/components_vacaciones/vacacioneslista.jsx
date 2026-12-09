@@ -1,6 +1,6 @@
 import VacacionesItems from './vacacionesitems';
 
-function VacacionesLista({vacaciones, loading, error}){
+function VacacionesLista({vacaciones = [], loading, error, onVerClick }){
     return(
     <div className="bg-slate-800/30 rounded-lg border border-slate-700 flex-1 flex flex-col overflow-hidden min-h-0">
         <div className="flex-1 overflow-auto">
@@ -40,7 +40,8 @@ function VacacionesLista({vacaciones, loading, error}){
                             vacaciones.map((v) => (
                                 <VacacionesItems 
                                     key={v.id_empleado} 
-                                    vacacion={v} 
+                                    vacacion={v}
+                                    onVerClick={() => onVerClick(v)}
                                 />
                             ))
                         )}

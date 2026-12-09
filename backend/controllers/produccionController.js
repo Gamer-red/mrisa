@@ -2,7 +2,6 @@ const { data } = require('react-router-dom');
 const { pool } = require('../src/config/db');
 
 const crearOrdenProduccion = async (req, res) => {
-
     try{
         const{
             id_material, producto, cliente, cantidad, fecha_inicio, fecha_entrega, prioridad, numero_plano, lote, material, grado_material, notas
