@@ -1,5 +1,4 @@
 
-
 // 1. URL base de tu API
 const API_URL = 'http://localhost:5000/api/produccion';
 

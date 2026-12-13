@@ -3,6 +3,9 @@ import { useAuth } from '../../../context/authcontext';
 import { crearEmpleado } from '../../../services/empleadosService';
 
 function EmpleadoForm({ onClose, onSubmit }) {
+  const [capacitaciones, setCapacitaciones] = useState([]);
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [editandoIndex, setEditandoIndex] = useState(null);
   const [formData, setFormData] = useState({
     // Información Personal
     nombre: '',
@@ -39,31 +42,28 @@ function EmpleadoForm({ onClose, onSubmit }) {
     departamento: '',
     turno: '',
     fecha_ingreso:'',
-    sueldo:''
+    sueldo:'',
+
+    nombre_curso: '',
+    fecha: '',
+    calificacion: '',
+    archivo: null,
   });
   const fecha_hoy = new Date();
 
   const diferencia = formData.fecha_ingreso? Math.round(( fecha_hoy - new Date(formData.fecha_ingreso)) / (1000* 60 * 60 * 24)): 0;
   const salario_diario = ((formData.sueldo * 4) / 30);
   const Aguinaldo = ((salario_diario * 15) * diferencia / 365);
-
-  console.log('dato de la fecha de hoy:',fecha_hoy);
-  console.log('dato de la fecha que insertamos:',formData.fecha_ingreso)
-  console.log('dato de la diferencia',diferencia);
-  console.log('dato del salario minimo',salario_diario);
-  console.log('dato del aguinaldo ',Aguinaldo);
-
-
   // Opciones para listboxes
   const opcionesEstado = ['Seleccionar...', 'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas'];
   
   const opcionesTurno = ['Seleccionar...', 'Matutino', 'Vespertino'];
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
+    const { name, value, files } = e.target;
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: files ? files[0] : value,
     }));
   };
 
@@ -75,66 +75,115 @@ function EmpleadoForm({ onClose, onSubmit }) {
     }));
   };
 
-  const handleSubmit = async (e) => {
-        e.preventDefault();  
-        try {
-            // Crear FormData para enviar archivos
-            const formDataToSend = new FormData();
-            
-            // Agregar campos de texto
-            const camposTexto = [
-                'nombre', 'apellido_paterno', 'apellido_materno', 
-                'fecha_nacimiento', 'telefono', 'correo', 'curp', 'rfc', 'nss',
-                'calle', 'numero', 'colonia', 'codigo_postal', 'estado', 'municipio',
-                'telefono_emergencia', 'contacto_emergencia',
-                'puesto', 'departamento', 'turno'
-            ];
-            
-            camposTexto.forEach(campo => {
-                if (formData[campo]) {
-                    formDataToSend.append(campo, formData[campo]);
-                }
-            });
-            
-            // Agregar archivos (si existen)
-            const archivos = {
-                'docCurp': 'curp_archivo',
-                'docIne': 'ine',
-                'docActaNacimiento': 'acta_nacimiento',
-                'docComprobanteDomicilio': 'comprobante_domicilio',
-                'docConstanciaFiscal': 'rfc_archivo',
-                'docCartaRecomendacion': 'carta_recomendacion',
-                'docComprobanteEstudios': 'comprobante_estudios'
-            };
-            
-            Object.keys(archivos).forEach(key => {
-                if (formData[key]) {
-                    formDataToSend.append(archivos[key], formData[key]);
-                }
-            });
-            
-            // Enviar al backend
-           const response = await crearEmpleado(formDataToSend);
-            if (response.success) {
-                console.log('✅ Empleado registrado:', response.data);
-                alert('Empleado registrado exitosamente');
-                
-                // Limpiar formulario (opcional)
-                // resetForm();
-                
-                // Cerrar modal o redirigir
-                if (onSubmit) {
-                    onSubmit(response.data);
-                }
-                onClose();
+  const handleAbrirAgregar = () => {
+    setFormData(prev => ({
+    ...prev,
+    nombre_curso: '',
+    fecha: '',
+    calificacion: '',
+    archivo: null
+}));
+    setEditandoIndex(null);
+    setMostrarFormulario(true);
+  };
+
+  // Abre el form con datos (editar)
+  const handleEditar = (index) => {
+    setFormData(capacitaciones[index]);
+    setEditandoIndex(index);
+    setMostrarFormulario(true);
+  };
+
+  // Guarda: agrega o actualiza según editandoIndex
+  const handleGuardar = () => {
+    if (!formData.nombre_curso || !formData.fecha) return;
+
+    if (editandoIndex !== null) {
+      // Actualizar
+      setCapacitaciones((prev) =>
+        prev.map((cap, i) => (i === editandoIndex ? formData : cap))
+      );
+    } else {
+      // Agregar
+      setCapacitaciones((prev) => [...prev, formData]);
+    }
+
+    // Limpiar
+    setFormData({ nombre_curso: '', fecha: '', calificacion: '', archivo: null });
+    setEditandoIndex(null);
+    setMostrarFormulario(false);
+  };
+
+  const handleCancelar = () => {
+    setFormData(prev => ({
+    ...prev,
+    nombre_curso: '',
+    fecha: '',
+    calificacion: '',
+    archivo: null
+}));
+    setEditandoIndex(null);
+    setMostrarFormulario(false);
+  };
+
+  const handleEliminar = (index) => {
+    setCapacitaciones((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  
+const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+        const formDataToSend = new FormData();
+        const camposTexto = [
+            'nombre', 'apellido_paterno', 'apellido_materno',
+            'fecha_nacimiento', 'telefono', 'correo', 'curp', 'rfc', 'nss',
+            'calle', 'numero', 'colonia', 'codigo_postal', 'estado', 'municipio',
+            'telefono_emergencia', 'contacto_emergencia',
+            'puesto', 'departamento', 'turno',
+            'fecha_ingreso', 'sueldo'
+        ];
+
+        camposTexto.forEach(campo => {
+            if (formData[campo] !== '') {
+                formDataToSend.append(campo, formData[campo]);
             }
-            
-        } catch (error) {
-            console.error('❌ Error al registrar:', error);
-            alert(error.message || 'Error al registrar empleado');
-        } finally {
+        });
+
+        // Preparar las capacitaciones para el backend
+        const capacitacionesEnviar = capacitaciones.map(cap => ({
+            curso: cap.nombre_curso,
+            fecha_capacitacion: cap.fecha,
+            calificacion: cap.calificacion || null
+        }));
+
+        // Enviar el arreglo como JSON
+        formDataToSend.append(
+            'capacitaciones',
+            JSON.stringify(capacitacionesEnviar)
+        );
+
+        // Enviar al backend
+        const response = await crearEmpleado(formDataToSend);
+
+        if (response.success) {
+            console.log('Empleado registrado:', response.data);
+
+            alert('Empleado registrado exitosamente');
+
+            if (onSubmit) {
+                onSubmit(response.data);
+            }
+
+            onClose();
         }
-    };
+
+    } catch (error) {
+        console.error('Error al registrar:', error);
+        alert(error.message || 'Error al registrar empleado');
+    }
+};
+
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-slate-800 rounded-xl border border-slate-700 w-full max-w-5xl max-h-[90vh] overflow-y-auto">
@@ -401,7 +450,6 @@ function EmpleadoForm({ onClose, onSubmit }) {
                   onChange={handleFileChange}
                   accept=".pdf,.jpg,.jpeg,.png"
                   className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-500 file:text-white hover:file:bg-blue-600"
-                  
                 />
               </div>
               <div>
@@ -455,6 +503,151 @@ function EmpleadoForm({ onClose, onSubmit }) {
               </div>
             </div>
           </div>
+
+          {/* ===== SECCIÓN CAPACITACIONES (solo diseño) ===== */}
+       <div className="space-y-3">
+      {/* ENCABEZADO */}
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wider">
+          Capacitaciones
+        </h3>
+        <button
+          type="button"
+          onClick={handleAbrirAgregar}
+          className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path d="M12 4v16m8-8H4" strokeLinecap="round" />
+          </svg>
+          Agregar
+        </button>
+      </div>
+      {/* FORMULARIO DESPLEGABLE */}
+      {mostrarFormulario && (
+        <div className="relative bg-slate-800/40 border border-slate-700 rounded-lg p-4 space-y-3">
+          <div className="grid grid-cols-2 gap-3 pr-6">
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">Nombre del curso</label>
+              <input
+                type="text"
+                name="nombre_curso"
+                value={formData.nombre_curso}
+                onChange={handleChange}
+                className="w-full px-3 py-2 text-sm rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                placeholder="Ej: Seguridad industrial"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">Fecha</label>
+              <input
+                type="date"
+                name="fecha"
+                value={formData.fecha}
+                onChange={handleChange}
+                className="w-full px-3 py-2 text-sm rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pr-6">
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">Calificación</label>
+              <input
+                type="number"
+                name="calificacion"
+                min="0"
+                max="100"
+                value={formData.calificacion}
+                onChange={handleChange}
+                className="w-full px-3 py-2 text-sm rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                placeholder="Ej: 95"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">Archivo</label>
+              <label className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg bg-slate-800 border border-slate-700 text-gray-400 cursor-pointer hover:border-blue-500/50 transition">
+                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="truncate">
+                  {formData.archivo ? formData.archivo.name : 'Subir archivo'}
+                </span>
+                <input type="file" name="archivo" onChange={handleChange} className="hidden" />
+              </label>
+            </div>
+          </div>
+
+          {/* BOTONES DEL FORMULARIO */}
+          <div className="flex justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleCancelar}
+              className="px-3 py-1.5 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleGuardar}
+              className="px-3 py-1.5 text-xs rounded-lg bg-green-600 hover:bg-green-500 text-white font-medium transition"
+            >
+              {editandoIndex !== null ? 'Actualizar' : 'Guardar'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* LISTA DE CAPACITACIONES GUARDADAS */}
+      <div className="space-y-2">
+        {capacitaciones.map((cap, index) => {
+          if (mostrarFormulario && editandoIndex === index) return null;
+          return (
+          <div
+            key={index}
+            className="flex items-center justify-between bg-slate-800/40 border border-slate-700 rounded-lg px-4 py-3"
+          >
+            <div className="min-w-0">
+              <p className="text-sm text-white truncate">{cap.nombre_curso}</p>
+              <p className="text-xs text-gray-400">
+                {cap.fecha} · Calificación: {cap.calificacion || '—'}
+                {cap.archivo && ` · ${cap.archivo.name}`}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 ml-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleEditar(index)}
+                className="text-gray-400 hover:text-blue-400 transition"
+                aria-label="Editar"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path d="M11 4H4v16h16v-7" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleEliminar(index)}
+                className="text-gray-500 hover:text-red-400 transition"
+                aria-label="Eliminar"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          );
+          })}
+
+        {capacitaciones.length === 0 && !mostrarFormulario && (
+          <div className="text-center py-6 border border-dashed border-slate-700 rounded-lg">
+            <p className="text-sm text-gray-500">No hay capacitaciones agregadas</p>
+          </div>
+        )}
+      </div>
+    </div>
+
 
           {/* Sección: Otros Datos */}
           <div className="mb-8">

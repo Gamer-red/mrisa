@@ -43,9 +43,13 @@ const moverArchivos = (empleadoId, files) => {
 };
 
 // Controlador para crear nuevo empleado
+
 const crearEmpleado = async (req, res) => {
+    const client = await pool.connect();
+
     try {
         const files = req.files || {};
+
         const {
             nombre,
             apellido_paterno,
@@ -69,40 +73,40 @@ const crearEmpleado = async (req, res) => {
             turno,
             activo,
             fecha_ingreso,
-            sueldo
+            sueldo,
+            capacitaciones = []
         } = req.body;
-        // Iniciar transacción
-        await pool.query('BEGIN');
 
-        // Insertar empleado en la base de datos
+        // Convertir capacitaciones si llegan como JSON string
+        const capacitacionesArray = typeof capacitaciones === 'string'
+            ? JSON.parse(capacitaciones)
+            : capacitaciones;
+
+        if (!Array.isArray(capacitacionesArray)) {
+            throw new Error('Las capacitaciones deben ser un arreglo');
+        }
+
+        // Iniciar transacción
+        await client.query('BEGIN');
+
+        // Insertar empleado
         const query = `
             INSERT INTO empleados (
-                nombre,
-                apellido_paterno,
-                apellido_materno,
-                fecha_nacimiento,
-                telefono,
-                correo,
-                curp,
-                rfc,
-                nss,
-                calle,
-                numero,
-                colonia,
-                codigo_postal,
-                estado,
-                municipio,
-                telefono_emergencia,
-                contacto_emergencia,
-                puesto,
-                departamento,
-                turno,
-                activo,
-                fecha_ingreso,
-                sueldo
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
+                nombre, apellido_paterno, apellido_materno,
+                fecha_nacimiento, telefono, correo, curp, rfc,
+                nss, calle, numero, colonia, codigo_postal,
+                estado, municipio, telefono_emergencia,
+                contacto_emergencia, puesto, departamento,
+                turno, activo, fecha_ingreso, sueldo
+            )
+            VALUES (
+                $1, $2, $3, $4, $5, $6, $7, $8,
+                $9, $10, $11, $12, $13, $14, $15,
+                $16, $17, $18, $19, $20, $21, $22, $23
+            )
             RETURNING id_empleado
         `;
+
         const values = [
             nombre || null,
             apellido_paterno || null,
@@ -124,96 +128,70 @@ const crearEmpleado = async (req, res) => {
             puesto || null,
             departamento || null,
             turno || null,
-            activo || null,
+            activo ?? null,
             fecha_ingreso || null,
-            sueldo || null
+            sueldo ?? null
         ];
-        const result = await pool.query(query, values);
-        const empleadoId = result.rows[0].id_empleado;
-        // Mover archivos a la carpeta definitiva si hay archivos
-        let rutasArchivos = {};
-        if (Object.keys(files).length > 0) {
-            try {
-                rutasArchivos = moverArchivos(empleadoId, files);
-            } catch (error) {
-                console.error('Error al mover archivos:', error);
-                // Si falla mover archivos, hacemos rollback
-                await pool.query('ROLLBACK');
-                return res.status(500).json({
-                    success: false,
-                    message: 'Error al guardar los archivos del empleado',
-                    error: error.message
-                });
+
+        const result = await client.query(query, values);
+
+        const id_empleado = result.rows[0].id_empleado;
+
+        // Insertar capacitaciones del empleado
+        if (capacitacionesArray.length > 0) {
+
+            const queryCapacitacion = `
+                INSERT INTO capacitacion (
+                    id_empleado,
+                    curso,
+                    fecha_capacitacion,
+                    archivo,
+                    calificacion
+                )
+                VALUES ($1, $2, $3, $4, $5)
+            `;
+
+            for (const cap of capacitacionesArray) {
+
+                await client.query(queryCapacitacion, [
+                    id_empleado,
+                    cap.curso,
+                    cap.fecha_capacitacion || null,
+                    cap.archivo || null,
+                    cap.calificacion ?? null
+                ]);
+
             }
         }
 
-        // Actualizar la base de datos con las rutas de los archivos
-        if (Object.keys(rutasArchivos).length > 0) {
-            const updateQuery = `
-                UPDATE empleados 
-                SET 
-                    curp_archivo = $1,
-                    ine = $2,
-                    acta_nacimiento = $3,
-                    rfc_archivo = $4,
-                    comprobante_domicilio = $5,
-                    nss_archivo = $6
-                WHERE id_empleado = $7
-            `;
-            
-            await pool.query(updateQuery, [
-                rutasArchivos.curp_archivo || null,
-                rutasArchivos.ine || null,
-                rutasArchivos.acta_nacimiento || null,
-                rutasArchivos.rfc_archivo || null,
-                rutasArchivos.comprobante_domicilio || null,
-                rutasArchivos.nss_archivo || null,
-                empleadoId
-            ]);
-        }
-
         // Confirmar transacción
-        await pool.query('COMMIT');
-
-        // Obtener el empleado completo para la respuesta
-        const empleadoCreado = await pool.query(
-            'SELECT * FROM empleados WHERE id_empleado = $1',
-            [empleadoId]
-        );
+        await client.query('COMMIT');
 
         res.status(201).json({
             success: true,
             message: 'Empleado registrado exitosamente',
             data: {
-                id_empleado: empleadoId,
-                nombre_completo: `${nombre || ''} ${apellido_paterno || ''} ${apellido_materno || ''}`.trim(),
-                correo: correo || null,
-                departamento: departamento || null,
-                puesto: puesto || null,
-                archivos: {
-                    curp_archivo: rutasArchivos.curp_archivo || null,
-                    ine: rutasArchivos.ine || null,
-                    acta_nacimiento: rutasArchivos.acta_nacimiento || null,
-                    rfc_archivo: rutasArchivos.rfc_archivo || null,
-                    comprobante_domicilio: rutasArchivos.comprobante_domicilio || null,
-                    nss_archivo: rutasArchivos.nss_archivo || null
-                },
-                empleado: empleadoCreado.rows[0]
+                id_empleado
             }
         });
 
     } catch (error) {
-        // Hacer rollback en caso de error
-        await pool.query('ROLLBACK');
+
+        await client.query('ROLLBACK');
+
         console.error('Error al crear empleado:', error);
-        
+
         res.status(500).json({
             success: false,
             message: 'Error al registrar empleado',
             error: error.message
         });
+
+    } finally {
+        client.release();
     }
 };
+
 
 // Controlador para obtener todos los empleados (opcional, para la tabla)
 const obtenerEmpleados = async (req, res) => {

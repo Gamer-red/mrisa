@@ -23,6 +23,7 @@ import { MaquinasDashboard} from './pages/produccion'
 import { EmpleadosDashboard} from './pages/rh'
 import { RHDashboard } from './pages/rh'
 import { RHVacaciones } from './pages/rh'
+import { RHPrestacionesDashboard } from './pages/rh'
 
 //Almacen
 import { InventarioDashboardAlmacen } from './pages/almacen'
@@ -191,6 +192,16 @@ function App() {
                           //  <PrivateRoute allowedRoles={['recursos_humanos']}>
                                 <RH_layaout>
                                     <RHVacaciones />
+                                </RH_layaout>
+                          //  </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/rh/prestamos"
+                        element={
+                          //  <PrivateRoute allowedRoles={['recursos_humanos']}>
+                                <RH_layaout>
+                                    <RHPrestacionesDashboard />
                                 </RH_layaout>
                           //  </PrivateRoute>
                         }

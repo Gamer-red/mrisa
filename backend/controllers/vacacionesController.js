@@ -76,8 +76,9 @@ const solicitarVacaiones = async (req, res) =>{
             fecha_fin,
             dias_tomados,
             prima_vacacional,
-            estado
         } = req.body;
+
+        const estado = 'APROBADO';
 
         const values = [
             id_empleado,
@@ -89,7 +90,6 @@ const solicitarVacaiones = async (req, res) =>{
         ];
          const query = `INSERT INTO vacaciones (id_empleado, fecha_inicio, fecha_fin, dias_tomados, prima_vacacional, estado) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id_vacacion, id_empleado, fecha_inicio, fecha_fin, dias_tomados, prima_vacacional, estado`;
 
-         
          const result = await pool.query(query, values);
          const nuevasVacaciones = result.rows[0];
          res.status(201).json({
@@ -106,7 +106,6 @@ const solicitarVacaiones = async (req, res) =>{
         });
     }
 }
-
 
 module.exports ={
     mostrarVacaciones,
