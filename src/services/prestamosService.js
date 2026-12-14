@@ -21,9 +21,9 @@ export const solicitarPrestamo = async (payload) => {
     }
 }
 
-export const historialPrestamos = async () => {
+export const historialPrestamos = async (id_empleado) => {
     try {
-        const response = await fetch(`${API_URL}/historial/:id_empleado`, {
+        const response = await fetch(`${API_URL}/historial/${id_empleado}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -41,13 +41,12 @@ export const historialPrestamos = async () => {
     }
 }
 
-export const Cambiarestado = async () => {
+export const Cambiarestado = async (id_prestamos, estado) => {
     try {
-        const response = await fetch(`${API_URL}/historial/:id_prestamos`, {
+        const response = await fetch(`${API_URL}/historial/${id_prestamos}`, {
             method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json'
-            }
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado }),
         });
         const texto = await response.text();
         if (!response.ok) {

@@ -6,7 +6,7 @@ router.post('/solicitarPrestamo', solicitarPrestamo)
 
 router.get('/historial/:id_empleado', historialPrestamos)
 
-router.put('/historial/:id_prestamos', Cambiarestado)
+router.patch('/historial/:id_prestamos', Cambiarestado)
 
 router.get('/empleados', obtenerEmpleadosPrestaciones);
 

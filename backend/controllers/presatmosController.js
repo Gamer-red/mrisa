@@ -18,7 +18,7 @@ const solicitarPrestamo = async (req, res) =>{
             fecha_entrega,
             estado
         ];
-         const query = `INSERT INTO prestamos (id_empleado, articulo, cantidad, fecha_entrega, estado) VALUES ($1, $2, $3, $4, $5) RETURNING id_prestamos, id_empleado, articulo, cantidad, fecha_entrega, estado`;
+         const query = `INSERT INTO prestamos (id_empleado, equipo, cantidad, fecha_entrega, estado) VALUES ($1, $2, $3, $4, $5) RETURNING id_prestamos, id_empleado, equipo, cantidad, fecha_entrega, estado`;
 
          const result = await pool.query(query, values);
          const nuevoPrestamo = result.rows[0];
@@ -41,7 +41,7 @@ const historialPrestamos = async (req, res) => {
     try{
         const { id_empleado } = req.params;
 
-        const query = ` SELECT id_prestamos, articulo, dia_entrega, dia_devolucion,              cantidad, estado
+        const query = ` SELECT id_prestamos, equipo, fecha_entrega, fecha_devolucion,cantidad, estado
             FROM prestamos
             WHERE id_empleado = $1
             ORDER BY id_prestamos DESC;`
@@ -65,7 +65,7 @@ const historialPrestamos = async (req, res) => {
 
 const Cambiarestado = async (req, res) => {
     try {
-    const { id } = req.params;
+    const { id_prestamos } = req.params;
     const { estado } = req.body;
 
     // Validar estado permitido
@@ -76,10 +76,10 @@ const Cambiarestado = async (req, res) => {
 
     // Si pasa a DEVUELTO, guardar fecha de devolución
     const query = estado === 'DEVUELTO'
-      ? `UPDATE prestacion SET estado = $1, fecha_devolucion = CURRENT_DATE WHERE id_prestacion = $2 RETURNING *`
-      : `UPDATE prestacion SET estado = $1 WHERE id_prestacion = $2 RETURNING *`;
+      ? `UPDATE prestamos SET estado = $1, fecha_devolucion = CURRENT_DATE WHERE id_prestamos = $2 RETURNING *`
+      : `UPDATE prestamos SET estado = $1 WHERE id_prestamos = $2 RETURNING *`;
 
-    const result = await pool.query(query, [estado, id]);
+    const result = await pool.query(query, [estado, id_prestamos]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ success: false, message: 'Prestación no encontrada' });
