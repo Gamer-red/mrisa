@@ -191,8 +191,6 @@ const crearEmpleado = async (req, res) => {
         client.release();
     }
 };
-
-
 // Controlador para obtener todos los empleados (opcional, para la tabla)
 const obtenerEmpleados = async (req, res) => {
     try {
@@ -393,11 +391,123 @@ const bajaEmpleadoPorId = async (req, res)=> {
 
     }
 }
+
+const actualizarEmpleado = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      nombre,
+      apellido_paterno,
+      apellido_materno,
+      fecha_nacimiento,
+      telefono,
+      correo,
+      curp,
+      rfc,
+      nss,
+      calle,
+      numero,
+      colonia,
+      codigo_postal,
+      estado,
+      municipio,
+      telefono_emergencia,
+      contacto_emergencia,
+      puesto,
+      departamento,
+      turno,
+      fecha_ingreso,
+      sueldo,
+    } = req.body;
+
+    // Validar que el empleado exista
+    const existe = await pool.query(
+      'SELECT id_empleado FROM empleados WHERE id_empleado = $1',
+      [id]
+    );
+    if (existe.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: `No se encontró el empleado con ID: ${id}`,
+      });
+    }
+
+    const query = `
+      UPDATE empleados SET
+        nombre = $1,
+        apellido_paterno = $2,
+        apellido_materno = $3,
+        fecha_nacimiento = $4,
+        telefono = $5,
+        correo = $6,
+        curp = $7,
+        rfc = $8,
+        nss = $9,
+        calle = $10,
+        numero = $11,
+        colonia = $12,
+        codigo_postal = $13,
+        estado = $14,
+        municipio = $15,
+        telefono_emergencia = $16,
+        contacto_emergencia = $17,
+        puesto = $18,
+        departamento = $19,
+        turno = $20,
+        fecha_ingreso = $21,
+        sueldo = $22
+      WHERE id_empleado = $23
+      RETURNING *
+    `;
+
+    const values = [
+      nombre,
+      apellido_paterno,
+      apellido_materno,
+      fecha_nacimiento || null,
+      telefono,
+      correo,
+      curp,
+      rfc,
+      nss,
+      calle,
+      numero,
+      colonia,
+      codigo_postal,
+      estado,
+      municipio,
+      telefono_emergencia,
+      contacto_emergencia,
+      puesto,
+      departamento,
+      turno,
+      fecha_ingreso || null,
+      sueldo,
+      id,
+    ];
+
+    const result = await pool.query(query, values);
+
+    res.status(200).json({
+      success: true,
+      message: 'Empleado actualizado exitosamente',
+      data: result.rows[0],
+    });
+  } catch (error) {
+    console.error('Error al actualizar el empleado', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error al actualizar el empleado',
+      error: error.message,
+    });
+  }
+};
 module.exports = {
     crearEmpleado,
     obtenerEmpleados,
     moverArchivos,
     obetenerEmpleadoPorId,
     empleadoActualizadoPorId,
-    bajaEmpleadoPorId
+    bajaEmpleadoPorId,
+    actualizarEmpleado
 };

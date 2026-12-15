@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { verificarToken, verificarRol } = require('../../../middleware/authMiddleware');
 const { uploadFields, handleUploadError } = require('../../../middleware/uploadMiddleware');
-const { crearEmpleado, obtenerEmpleados, obetenerEmpleadoPorId, bajaEmpleadoPorId} = require('../../../controllers/empleadosController');
+const { crearEmpleado, obtenerEmpleados, obetenerEmpleadoPorId, bajaEmpleadoPorId, actualizarEmpleado} = require('../../../controllers/empleadosController');
 
 // ========== RUTAS PROTEGIDAS (SOLO RH) ==========
 
@@ -24,6 +24,8 @@ router.get(
     obtenerEmpleados
 );
 
+router.patch('/:id', actualizarEmpleado);
+
 router.get(
     '/:id_empleado',
     //verificarToken,
@@ -33,17 +35,16 @@ router.get(
 
 router.put(
     '/:id',
-    verificarToken,
-    verificarRol(['recursos_humanos']),
+    //verificarToken,
+    //verificarRol(['recursos_humanos']),
     obetenerEmpleadoPorId
 )
 
 router.patch(
     '/:id/baja',
-    verificarToken,
-    verificarRol(['recursos_humanos']),
+    //verificarToken,
+    //verificarRol(['recursos_humanos']),
     bajaEmpleadoPorId
 )
-
 
 module.exports = router;
