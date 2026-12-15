@@ -12,6 +12,7 @@ function PrestacionesDashboard() {
   const [historial, setHistorial] = useState([]);
   const [loadingHistorial, setLoadingHistorial] = useState(false);
   const [error, setError] = useState(null);
+  const [busqueda, setBusqueda] = useState('');
 
   const cargarEmpleados = async () => {
     try{
@@ -74,10 +75,17 @@ function PrestacionesDashboard() {
     <div className="p-6 space-y-4">
       <h1 className="text-xl font-semibold text-white">Prestaciones</h1>
 
-      <empleadosFiltrados 
-      
+      <EmpleadosFiltros 
+      value={busqueda}
+      onChange={setBusqueda}
+      placeholder="Buscar por nombre, departamento o puesto..."
       />
-      <PrestacionesLista empleados={empleados} loading={loading} error={error} onVer={handleVer}/>
+
+      <PrestacionesLista 
+      empleados={empleadosFiltrados} 
+      loading={loading} 
+      error={error} 
+      onVer={handleVer}/>
 
       {empleadoVer && !mostrarForm && (
         <PrestacionesDetalleModal
@@ -89,6 +97,7 @@ function PrestacionesDashboard() {
           onCambiarEstado={handleCambiarEstado}
         />
       )}
+      
       {mostrarForm && (
   <PrestacionForm
     empleado={empleadoVer}

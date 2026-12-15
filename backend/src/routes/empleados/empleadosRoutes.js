@@ -25,9 +25,9 @@ router.get(
 );
 
 router.get(
-    '/:id',
-    verificarToken,
-    verificarRol(['recursos_humanos']),
+    '/:id_empleado',
+    //verificarToken,
+    //verificarRol(['recursos_humanos']),
     obetenerEmpleadoPorId
 );
 

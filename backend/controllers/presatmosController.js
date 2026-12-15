@@ -74,7 +74,19 @@ const Cambiarestado = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Estado inválido' });
     }
 
-    // Si pasa a DEVUELTO, guardar fecha de devolución
+    const actual = await pool.query(
+      'SELECT estado FROM prestamos WHERE id_prestamos = $1',
+      [id_prestamos]
+    );
+    if (actual.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Prestación no encontrada' });
+    }
+    if (actual.rows[0].estado !== 'PRESTADO') {
+      return res.status(400).json({
+        success: false,
+        message: 'No se puede cambiar el estado de una prestación ya finalizada',
+      });
+    }
     const query = estado === 'DEVUELTO'
       ? `UPDATE prestamos SET estado = $1, fecha_devolucion = CURRENT_DATE WHERE id_prestamos = $2 RETURNING *`
       : `UPDATE prestamos SET estado = $1 WHERE id_prestamos = $2 RETURNING *`;

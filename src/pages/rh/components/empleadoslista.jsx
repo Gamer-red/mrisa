@@ -1,7 +1,7 @@
 import React from 'react';
 import EmpleadosItems from './empleadositems';
 
-function EmpleadosLista({empleados, loading, error}){
+function EmpleadosLista({empleados, loading, error, onVer}){
     return(
     <div className="bg-slate-800/30 rounded-lg border border-slate-700 flex-1 flex flex-col overflow-hidden min-h-0">
         <div className="flex-1 overflow-auto">
@@ -41,6 +41,7 @@ function EmpleadosLista({empleados, loading, error}){
                                 <EmpleadosItems 
                                     key={empleados.id_empleado} 
                                     empleado={empleados} 
+                                    onVer={onVer}
                                 />
                             ))
                         )}

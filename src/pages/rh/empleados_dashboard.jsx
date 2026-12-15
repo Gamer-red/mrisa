@@ -2,14 +2,28 @@ import React, { useEffect, useState } from 'react';
 import EmpleadoForm from '../rh/components/empleadosform';
 import EmpleadosLista from '../rh/components/empleadoslista';
 import EmpleadosFiltros from '../rh/components/empleadosfiltros';
-import { obtenerEmpleados } from '../../services/empleadosService';
-
+import { obtenerEmpleados, obtenerEmpleadoPorId } from '../../services/empleadosService';
+import EmpleadoDetalle from './components/empleadodetalle';
+EmpleadoDetalle
 function EmpleadosDashboard() {
     const [empleados, setEmpleados] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [busqueda, setbusqueda] = useState('');
+    const [empleadoVer, setEmpleadoVer] = useState(null);
+
+    const handleVer = async (empleado) => {
+        try {
+            // Llamar al endpoint por ID
+            const data = await obtenerEmpleadoPorId(empleado.id_empleado);
+            if (data.success) {
+            setEmpleadoVer(data.data);
+            }
+        } catch (error) {
+            alert(error.message || 'Error al cargar el empleado');
+        }
+    };
 
     const cargarEmpleados = async () => {
         try {
@@ -72,6 +86,7 @@ function EmpleadosDashboard() {
                 empleados={empleadosFiltrados}
                 loading={loading}
                 error={error}
+                onVer={handleVer}
             />
 
             {/* Modal del formulario */}
@@ -81,7 +96,13 @@ function EmpleadosDashboard() {
                     onSubmit={handleSubmitForm}
                 />
             )}
-            
+
+            {empleadoVer && (
+            <EmpleadoDetalle
+                empleado={empleadoVer}
+                onClose={() => setEmpleadoVer(null)}
+            />
+            )}
         </div>
     );
 }

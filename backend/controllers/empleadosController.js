@@ -198,6 +198,7 @@ const obtenerEmpleados = async (req, res) => {
     try {
         const result = await pool.query(
             `SELECT 
+                id_empleado,
                 nombre,
                 apellido_paterno,
                 apellido_materno,
@@ -241,15 +242,7 @@ const obtenerEmpleados = async (req, res) => {
 const obetenerEmpleadoPorId = async (req, res)=> {
 
     try{
-    const { id } = req.params;
-
-    if(isNaN(id) || id<=9){
-        return res.status(400).json({
-            success: false,
-            message: 'El id debe ser un numero valido mayor a 0'
-        })
-    }
-
+    const { id_empleado } = req.params;
     const query = `SELECT id_empleado,
                 nombre,
                 apellido_paterno,
@@ -271,15 +264,17 @@ const obetenerEmpleadoPorId = async (req, res)=> {
                 puesto,
                 departamento,
                 turno,
-                activo
+                activo,
+                fecha_ingreso,
+                sueldo
             FROM empleados WHERE id_empleado = $1 `;
-    const result = await pool.query(query, [id]);
+    const result = await pool.query(query, [id_empleado]);
     const empleado = result.rows[0];
 
     if(!empleado){
             return res.status(404).json({
                 success:false,
-                message:`no se encontro el usuario con el ID: ${id}`
+                message:`no se encontro el usuario con el ID: ${id_empleado}`
             });
         }
 

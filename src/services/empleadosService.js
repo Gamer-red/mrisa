@@ -60,3 +60,23 @@ const API_URL = 'http://localhost:5000/api/rh';
             throw error;
         }
     }
+
+    export const obtenerEmpleadoPorId = async (id_empleado) => {
+  try {
+    const response = await fetch(`${API_URL}/${id_empleado}`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Error al obtener el empleado');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error en obtenerEmpleadoPorId:', error);
+    throw error;
+  }
+};
