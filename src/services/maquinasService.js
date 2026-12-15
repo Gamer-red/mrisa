@@ -1,6 +1,6 @@
 const API_URL = 'http://localhost:5000/api/maquinas';
 
-export const crearMaquina = async (formData) => {
+export const crearMaquina = async (datos) => {
     try{
         const response = await fetch (`${API_URL}/maquinas`,{
             method: 'POST',
@@ -8,7 +8,7 @@ export const crearMaquina = async (formData) => {
                 'Content-Type':
                 'application/json'
             },
-            body: JSON.stringify(formData)
+            body: JSON.stringify(datos)
         });
         const data = await response.json();
         

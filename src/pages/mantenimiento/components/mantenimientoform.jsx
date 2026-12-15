@@ -14,7 +14,6 @@ function MantenimientoForm({ isOpen, onClose, onSave  }) {
         costo: '',
         notas: ''
     })
-
      useEffect(() => {
         if (isOpen) {
             cargarMaquinas();
@@ -52,11 +51,10 @@ function MantenimientoForm({ isOpen, onClose, onSave  }) {
             [name]: value
         }));
     };
-
     const handleGuardar = async () => {
     try {
         setGuardando(true);
-        
+           
         if (!formData.id_maquina || !formData.tipo || !formData.frecuencia || !formData.descripcion || !formData.fecha) {
             alert('Por favor completa todos los campos obligatorios');
             return;
@@ -66,7 +64,7 @@ function MantenimientoForm({ isOpen, onClose, onSave  }) {
             await onSave(formData);
         }
         
-        onClose(); // ← FALTA ESTO
+        onClose();
         
     } catch (error) {
         alert(error.message || 'Error al guardar el mantenimiento');
@@ -198,6 +196,7 @@ function MantenimientoForm({ isOpen, onClose, onSave  }) {
                             />
                         </div>
 
+                        
                         {/* Notas */}
                         <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">

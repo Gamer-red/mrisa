@@ -126,9 +126,6 @@ function EmpleadoDetalle({ empleado, onClose, onActualizado }) {
         </div>
       </section>
         </div>
-
-        
-
         {/* PIE */}
         <div className="px-6 py-4 border-t border-slate-700 flex justify-end gap-3">
           {editando ? (

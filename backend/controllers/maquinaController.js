@@ -1,9 +1,8 @@
 const { pool } = require('../src/config/db');
 
 const crearMaquina = async (req, res) => {
-
     try {
-        const { nombre, tipo, estado_operativo, notas } = req.body;
+        const { nombre, tipo, estado_operativo, notas, es_critica } = req.body;
 
         // Query para insertar la máquina
         const query = `
@@ -11,16 +10,18 @@ const crearMaquina = async (req, res) => {
                 nombre,
                 tipo,
                 estado_operativo,
-                notas
-            ) VALUES ($1, $2, $3, $4)
-            RETURNING id_maquina, nombre, tipo, estado_operativo, notas
+                notas,
+                es_critica
+            ) VALUES ($1, $2, $3, $4, $5)
+            RETURNING id_maquina, nombre, tipo, estado_operativo, notas,es_critica
         `;
 
         const values = [
             nombre.trim(),
             tipo.trim(),
             estado_operativo ? estado_operativo.trim() : null,
-            notas ? notas.trim() : null
+            notas ? notas.trim() : null,
+            es_critica ?? false
         ];
 
         const result = await pool.query(query, values);
@@ -35,15 +36,6 @@ const crearMaquina = async (req, res) => {
 
     } catch (error) {
         console.error('Error al crear máquina:', error);
-
-        // Manejar errores específicos de PostgreSQL
-        if (error.code === '23505') { // Violación de unique constraint
-            return res.status(409).json({
-                success: false,
-                message: 'Ya existe una máquina con ese nombre',
-                error: error.detail
-            });
-        }
         // Error genérico
         res.status(500).json({
             success: false,
@@ -55,7 +47,7 @@ const crearMaquina = async (req, res) => {
 
 const obtenerMaquinas = async (req,res) => {
     try{
-        const query = `SELECT id_maquina, nombre, tipo, estado_operativo, notas FROM maquina ORDER BY id_maquina DESC`;
+        const query = `SELECT id_maquina, nombre, tipo, estado_operativo, notas, es_critica FROM maquina ORDER BY id_maquina DESC`;
         const result = await pool.query(query);
         const maquinas = result.rows;
 
@@ -86,7 +78,7 @@ const obteberMaquinaPorId = async (req, res) =>{
             })
         }
 
-        const query = `SELECT id_maquina, nombre, tipo, estado_operativo, notas FROM maquina WHERE id_maquina = $1`;
+        const query = `SELECT id_maquina, nombre, tipo, estado_operativo, notas,es_critica FROM maquina WHERE id_maquina = $1`;
         
         const result = await pool.query(query,[id]);
         const maquina = result.rows[0];
@@ -116,7 +108,7 @@ const obteberMaquinaPorId = async (req, res) =>{
 const maquinaActualizada = async (req, res) => {
     try{
         const { id } = req.params;
-        const {nombre, tipo, estado_operativo, notas} = req.body;
+        const {nombre, tipo, estado_operativo, notas, es_critica} = req.body;
 
         if(isNaN(id) || id<= 0){
             return res.status(400).json({
@@ -124,8 +116,7 @@ const maquinaActualizada = async (req, res) => {
                 message:'El id debe ser mayor a 0'
             });
         }
-
-        const query = 'UPDATE maquina SET nombre = $1, tipo = $2, estado_operativo = $3, notas = $4 WHERE id_maquina = $5 RETURNING id_maquina, nombre, tipo, estado_operativo, notas';
+        const query = 'UPDATE maquina SET nombre = $1, tipo = $2, estado_operativo = $3, notas = $4, es_critica = $5 WHERE id_maquina = $5 RETURNING id_maquina, nombre, tipo, estado_operativo, notas, es_critica';
 
         const values = [
             nombre.trim(),

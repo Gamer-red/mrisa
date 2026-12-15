@@ -6,7 +6,8 @@ function MaquinasAltaForm({ isOpen, onClose,onSave }) {
         nombre:'',
         tipo:'',
         estado_operativo:'ACTIVA',
-        notas:''
+        notas:'',
+        es_critica: false
     });
 
     const [guardando, setGuardando] = useState(false);
@@ -16,7 +17,8 @@ function MaquinasAltaForm({ isOpen, onClose,onSave }) {
                 nombre: '',
                 tipo: '',
                 estado_operativo: 'ACTIVA',
-                notas:''
+                notas:'',
+                es_critica: false
             });
         }
     },[isOpen]);
@@ -35,8 +37,16 @@ function MaquinasAltaForm({ isOpen, onClose,onSave }) {
                 alert('Por favor completa los campos obligatorios');
                 return;
             }
-            const response = await crearMaquina(formData);
-            if(response.sucess){
+
+            const datos = {
+            ...formData,
+            es_critica: formData.es_critica === 'true'
+            };
+
+            console.log('Datos enviados:', datos);
+
+            const response = await crearMaquina(datos);
+            if(response.success){
                 alert('Maquina creada exitosamente');
                 if (onSave) {
                     onSave(response.data);
@@ -121,6 +131,21 @@ function MaquinasAltaForm({ isOpen, onClose,onSave }) {
                                 <option value="ACTIVA">✅ Activa</option>
                                 <option value="EN_MANTENIMIENTO">🔧 En Mantenimiento</option>
                                 <option value="INACTIVA">❌ Inactiva</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                                ¿Es una máquina crítica? <span className="text-red-400">*</span>
+                            </label>
+                            <select
+                                name="es_critica"
+                                value={formData.es_critica}
+                                onChange={handleChange}
+                                className="w-full bg-slate-700/50 text-white px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
+                            >
+                                <option value="false">No - Máquina no crítica</option>
+                                <option value="true">Sí - Máquina crítica</option>
                             </select>
                         </div>
 
