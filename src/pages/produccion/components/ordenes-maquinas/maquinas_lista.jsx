@@ -1,7 +1,7 @@
 import React from 'react';
 import MaquinasItems from './maquinas_items';
 
-function MaquinasLista({ maquinas, loading, error }) {
+function MaquinasLista({ maquinas, loading, error, onVerDetalles  }) {
     return (
         <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden">
             <div className="overflow-x-auto">
@@ -40,6 +40,7 @@ function MaquinasLista({ maquinas, loading, error }) {
                                 <MaquinasItems 
                                     key={maquina.id_maquina} 
                                     maquina={maquina} 
+                                    onVerDetalles={onVerDetalles}
                                 />
                             ))
                         )}

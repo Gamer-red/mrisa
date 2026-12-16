@@ -69,24 +69,17 @@ const obtenerMaquinas = async (req,res) => {
 
 const obteberMaquinaPorId = async (req, res) =>{
     try{
-        const { id } = req.params;
-
-        if(isNaN(id) || id<= 0){
-            return res.status(400).json({
-                success:false,
-                message: 'El ID sebe ser un numero valido mayor a 0'
-            })
-        }
+        const { id_maquina } = req.params;
 
         const query = `SELECT id_maquina, nombre, tipo, estado_operativo, notas,es_critica FROM maquina WHERE id_maquina = $1`;
         
-        const result = await pool.query(query,[id]);
+        const result = await pool.query(query,[id_maquina]);
         const maquina = result.rows[0];
 
         if(!maquina){
             return res.status(404).json({
                 success:false,
-                message:`no se encontro la maquina con el ID: ${id}`
+                message:`no se encontro la maquina con el ID: ${id_maquina}`
             });
         }
 

@@ -1,6 +1,6 @@
 import React from 'react';
 
-function MaquinasItems({ maquina }) {
+function MaquinasItems({ maquina, onVerDetalles}) {
     // Obtener color del estado
     const getColorEstado = (estado) => {
         switch (estado) {
@@ -42,6 +42,7 @@ function MaquinasItems({ maquina }) {
                 <div className="flex items-center gap-2">
                     {/* Botón Ver */}
                     <button
+                       onClick={() => onVerDetalles(maquina.id_maquina)}
                         className="p-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded transition-colors"
                         title="Ver detalles"
                     >

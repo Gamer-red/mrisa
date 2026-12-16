@@ -1,12 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import MaquinasAltaForm from '../../pages/produccion/components/ordenes-maquinas/maquinas_altaform';
 import MaquinasLista from './components/ordenes-maquinas/maquinas_lista';
-import { obtenerMaquinas } from '../../services/maquinasService';
+import { obtenerMaquinas, obteberMaquinaPorId} from '../../services/maquinasService';
+import Maquinas_detalle from './components/ordenes-maquinas/maquinas_detalle';
+
 function MaquinasDashboard() {
      const [showModal, setShowModal] = useState(false);
+     const [maquinaSeleccionada, setMaquinaSeleccionada] = useState(null);
+     const [loadingDetalles, setLoadingDetalles] = useState(false);
      const [maquinas,setMaquinas]=useState([]);
      const [loading,setLoading]=useState(true);
      const [error,setError]=useState(null);
+     const [showDetalles, setShowDetalles] = useState(false);
 
       const cargarMaquinas = async () => {
         try {
@@ -31,6 +36,28 @@ function MaquinasDashboard() {
         setMaquinas(prev => [nuevaMaquina,...prev]);
      };
 
+     const handleVerDetalles = async (id_maquina) => {
+        console.log('ID recibido en Dashboard:', id_maquina);
+
+        try {
+            setLoadingDetalles(true);
+            setShowDetalles(true);
+            setMaquinaSeleccionada(null);
+
+            const response = await obteberMaquinaPorId(id_maquina);
+
+            if (response.success) {
+                setMaquinaSeleccionada(response.data);
+            }
+
+        } catch (error) {
+            alert(error.message || 'Error al obtener los detalles');
+            setShowDetalles(false);
+        } finally {
+            setLoadingDetalles(false);
+        }
+    };
+
     return (
           <div className="p-6 space-y-6">
             {/* Título y botón */}
@@ -54,14 +81,24 @@ function MaquinasDashboard() {
              <MaquinasLista
              maquinas={maquinas}
              loading={loading}
-             error={error
-             }
+             error={error}
+             onVerDetalles={handleVerDetalles} 
              />
              <MaquinasAltaForm
              isOpen={showModal}
              onClose={()=>setShowModal(false)}
              onSave={handleMaquinaCreada}
              />
+
+            <Maquinas_detalle
+                 isOpen={showDetalles}
+                    onClose={() => {
+                        setShowDetalles(false);
+                        setMaquinaSeleccionada(null);
+                    }}
+                    maquina={maquinaSeleccionada}
+                    loading={loadingDetalles}
+            />
         </div>
     );
 }

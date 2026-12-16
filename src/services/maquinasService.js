@@ -44,3 +44,24 @@ export const obtenerMaquinas = async () => {
         throw error;
     }
 };
+
+export const obteberMaquinaPorId = async (id_maquina) => {
+    try {
+        const response = await fetch(`${API_URL}/${id_maquina}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Error al obtener las máquinas');
+        }
+        return data;
+    } catch (error) {
+        console.error('Error en obtenerMaquinas:', error);
+        throw error;
+    }
+};

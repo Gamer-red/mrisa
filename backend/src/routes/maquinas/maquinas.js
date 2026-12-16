@@ -7,7 +7,7 @@ router.post('/maquinas', crearMaquina);
 
 router.get('/maquina',obtenerMaquinas);
 
-router.get('/:id', obteberMaquinaPorId);
+router.get('/:id_maquina', obteberMaquinaPorId);
 
 router.put('/:id', maquinaActualizada);
 
