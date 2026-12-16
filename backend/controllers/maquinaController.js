@@ -100,33 +100,21 @@ const obteberMaquinaPorId = async (req, res) =>{
 
 const maquinaActualizada = async (req, res) => {
     try{
-        const { id } = req.params;
+        const { id_maquina } = req.params;
         const {nombre, tipo, estado_operativo, notas, es_critica} = req.body;
 
-        if(isNaN(id) || id<= 0){
-            return res.status(400).json({
-                success: false,
-                message:'El id debe ser mayor a 0'
-            });
-        }
-        const query = 'UPDATE maquina SET nombre = $1, tipo = $2, estado_operativo = $3, notas = $4, es_critica = $5 WHERE id_maquina = $5 RETURNING id_maquina, nombre, tipo, estado_operativo, notas, es_critica';
+        const query = 'UPDATE maquina SET nombre = $1, tipo = $2, estado_operativo = $3, notas = $4, es_critica = $5 WHERE id_maquina = $6 RETURNING id_maquina, nombre, tipo, estado_operativo, notas, es_critica';
 
         const values = [
             nombre.trim(),
             tipo.trim(),
             estado_operativo ? estado_operativo.trim() : null, notas ? notas.trim() : null,
-            id
+            es_critica ?? false,
+            id_maquina
         ];
 
         const result = await pool.query(query,values);
         const maquinaActualizada = result.rows[0];
-
-        if(!maquinaActualizada){
-            return res.status(404).json({
-                success: false,
-                message:`no se encontro una maquina con el ID ${id}`
-            });
-        }
 
         res.status(200).json({
             success:true,
@@ -136,7 +124,6 @@ const maquinaActualizada = async (req, res) => {
 
     }catch(error){
         console.error('Error al actualizar la maquina:',error);
-
         if(error.code === '23505'){
             return res.status(409).json({
                 success: false,

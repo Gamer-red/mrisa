@@ -9,7 +9,7 @@ router.get('/maquina',obtenerMaquinas);
 
 router.get('/:id_maquina', obteberMaquinaPorId);
 
-router.put('/:id', maquinaActualizada);
+router.patch('/:id_maquina', maquinaActualizada);
 
 router.delete('/:id', eliminarMaquinaPorId);
 

@@ -13,6 +13,10 @@ function MaquinasDashboard() {
      const [error,setError]=useState(null);
      const [showDetalles, setShowDetalles] = useState(false);
 
+     useEffect(() =>{
+        cargarMaquinas();
+     },[]);
+
       const cargarMaquinas = async () => {
         try {
             setLoading(true);
@@ -27,11 +31,6 @@ function MaquinasDashboard() {
             setLoading(false);
         }
     };
-
-     useEffect(() =>{
-        cargarMaquinas();
-     },[]);
-     
      const handleMaquinaCreada =(nuevaMaquina)=>{
         setMaquinas(prev => [nuevaMaquina,...prev]);
      };
@@ -56,6 +55,16 @@ function MaquinasDashboard() {
         } finally {
             setLoadingDetalles(false);
         }
+    };
+
+    const handleMaquinaActualizada = (maquinaActualizada) => {
+        setMaquinas(prev =>
+            prev.map(maquina =>
+                maquina.id_maquina === maquinaActualizada.id_maquina
+                    ? maquinaActualizada
+                    : maquina
+            )
+        );
     };
 
     return (
@@ -98,6 +107,7 @@ function MaquinasDashboard() {
                     }}
                     maquina={maquinaSeleccionada}
                     loading={loadingDetalles}
+                     onActualizar={handleMaquinaActualizada}
             />
         </div>
     );

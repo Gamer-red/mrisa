@@ -57,11 +57,33 @@ export const obteberMaquinaPorId = async (id_maquina) => {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.message || 'Error al obtener las máquinas');
+            throw new Error(data.message || 'Error al obtener la máquina');
         }
         return data;
     } catch (error) {
         console.error('Error en obtenerMaquinas:', error);
+        throw error;
+    }
+};
+
+export const maquinaActualizada = async (id_maquina, datos) => {
+    try {
+        const response = await fetch(`${API_URL}/${id_maquina}`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Error al ACTUALIZAR');
+        }
+        return data;
+    } catch (error) {
+        console.error('Error en maquinaActualizada:', error);
         throw error;
     }
 };
