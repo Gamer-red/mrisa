@@ -1,14 +1,13 @@
 import React from 'react';
 import MantenimientoItems from './mantenimientoitems';
 
-function MantenimientoLista({ mantenimientos, loading, error }) {
+function MantenimientoLista({ mantenimientos, loading, error, onVerDetalles }) {
     return (
         <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden">
             <div className="overflow-x-auto">
                 <table className="w-full">
                     <thead className="bg-slate-800/90">
                         <tr className="border-b border-slate-700/50">
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">ID</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Máquina</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Tipo</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Frecuencia</th>
@@ -41,6 +40,7 @@ function MantenimientoLista({ mantenimientos, loading, error }) {
                                 <MantenimientoItems 
                                     key={mantenimiento.id_mantenimiento} 
                                     mantenimiento={mantenimiento} 
+                                    onVerDetalles={onVerDetalles}
                                 />
                             ))
                         )}

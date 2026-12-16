@@ -81,7 +81,57 @@ const mantenimientoLista = async (req, res) =>{
     }
 }
 
+const obtenerMantenimientoPorId = async (req, res) => {
+    try {
+        const { id_mantenimiento } = req.params;
+
+        const query = `
+            SELECT
+                m.id_mantenimiento,
+                m.id_maquina,
+                m.tipo,
+                m.frecuencia,
+                m.descripcion,
+                m.fecha,
+                m.costo,
+                m.notas,
+                maq.nombre AS nombre_maquina,
+                maq.tipo AS tipo_maquina,
+                maq.estado_operativo,
+                maq.es_critica
+            FROM mantenimiento m
+            INNER JOIN maquina maq
+                ON m.id_maquina = maq.id_maquina
+            WHERE m.id_mantenimiento = $1
+        `;
+
+        const result = await pool.query(query, [id_mantenimiento]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'No se encontró el mantenimiento'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            data: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error('Error al obtener mantenimiento:', error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Error al obtener el mantenimiento',
+            error: error.message
+        });
+    }
+};
+
 module.exports = {
     crearMantenimiento,
-    mantenimientoLista
+    mantenimientoLista,
+    obtenerMantenimientoPorId
 }

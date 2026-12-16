@@ -1,10 +1,13 @@
 import React, { useState, useEffect} from 'react';
 import  MantenimientoForm from './components/mantenimientoform';
 import MantenimientoLista from './components/mantenimientolista';
-import { crearmantenimiento } from '../../services/manteniminetoService';
-import { mantenimientolista } from '../../services/manteniminetoService'
+import { crearmantenimiento,mantenimientolista, obtenerMantenimientoPorId } from '../../services/manteniminetoService';
+import Mantenimientodetalle from './components/mantenimientodetalle';
+
 function ReporteMantenimientoDashboard() {
    const [showModal, setShowModal] = useState(false);
+   const [showDetalles, setShowDetalles] = useState(false);
+   const [mantenimientoSeleccionado, setMantenimientoSeleccionado] = useState(null);
    const [mantenimientos, setMantenimientos] = useState([]);
    const [loading, setLoading] = useState(false);
    const [error, setError] = useState(null);
@@ -44,6 +47,26 @@ function ReporteMantenimientoDashboard() {
     }
    };
 
+   const handleVerDetalles = async (id_mantenimiento) => {
+    try {
+        setLoading(true);
+        setShowDetalles(true);
+        setMantenimientoSeleccionado(null);
+
+        const response = await obtenerMantenimientoPorId(id_mantenimiento);
+
+        if (response.success) {
+            setMantenimientoSeleccionado(response.data);
+        }
+
+    } catch (error) {
+        alert(error.message || 'Error al obtener los detalles del mantenimiento');
+        setShowDetalles(false);
+    } finally {
+        setLoading(false);
+    }
+};
+
     return (
         <div className="p-6 space-y-6">
             {/* Título y botón */}
@@ -69,12 +92,23 @@ function ReporteMantenimientoDashboard() {
                 mantenimientos={mantenimientos}
                 loading={loading}
                 error={error}
+                onVerDetalles={handleVerDetalles}
             />
 
             <MantenimientoForm
                 isOpen={showModal}
                 onClose={() => setShowModal(false)}
                 onSave = {handleGuardarMantenimiento}
+            />
+
+            <Mantenimientodetalle
+                isOpen={showDetalles}
+                onClose={() => {
+                    setShowDetalles(false);
+                    setMantenimientoSeleccionado(null);
+                }}
+                mantenimiento={mantenimientoSeleccionado}
+                loading={loading}
             />
         </div>
     );

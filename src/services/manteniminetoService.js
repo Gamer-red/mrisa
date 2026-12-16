@@ -44,3 +44,31 @@ export const mantenimientolista = async (formData) => {
         throw error;
     }
 }
+
+export const obtenerMantenimientoPorId = async (id_mantenimiento) => {
+    try {
+        const response = await fetch(
+            `${API_URL}/${id_mantenimiento}`,
+            {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || 'Error al obtener el mantenimiento'
+            );
+        }
+
+        return data;
+
+    } catch (error) {
+        console.error('Error en obtenerMantenimientoPorId:', error);
+        throw error;
+    }
+};
